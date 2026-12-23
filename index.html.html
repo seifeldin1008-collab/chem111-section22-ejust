@@ -1,0 +1,1892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pollution Control Engineering — Interactive Chemistry Lab | E-JUST Chem111</title>
+<style>
+  /* ================= DESIGN TOKENS (Official E-JUST Poster Palette) ================= */
+  :root {
+    --crimson: #A6192E;
+    --crimson-bright: #C8102E;
+    --crimson-dark: #7F1222;
+    --crimson-soft: #FEE2E2;
+    --crimson-tint: #FEF2F2;
+    --navy: #0F172A;
+    --navy-2: #1E293B;
+    --bg: #F4F5F7;
+    --card: #FFFFFF;
+    --border: #E2E8F0;
+    --text: #0F172A;
+    --muted: #475569;
+    --subtle: #64748B;
+    --emerald: #059669;
+    --emerald-soft: #D1FAE5;
+    --amber: #D97706;
+    --amber-soft: #FEF3C7;
+    --alert: #DC2626;
+    --alert-soft: #FEE2E2;
+    --blue: #2563EB;
+    --blue-soft: #DBEAFE;
+    --radius: 14px;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+
+  /* ================= GLOBAL RESET & MOBILE OVERFLOW GUARD ================= */
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Prevent flex/grid children from forcing horizontal overflow */
+  .grid-main > *, .grid-2 > *, .grid-3 > *, .grid-4 > *,
+  .topbar-inner > *, .card-header > *, .footer-inner > * {
+    min-width: 0;
+  }
+
+  /* ================= TOP HEADER ================= */
+  .topbar {
+    background: var(--navy);
+    color: #FFFFFF;
+    border-bottom: 4px solid var(--crimson-bright);
+  }
+  .topbar-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .brand-text .event {
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    font-weight: 800;
+    color: #FCA5A5;
+    text-transform: uppercase;
+  }
+  .brand-text .tagline {
+    font-size: 0.88rem;
+    color: #E2E8F0;
+    font-style: italic;
+  }
+  .header-badge {
+    background: var(--crimson);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #FFFFFF;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-align: center;
+  }
+
+  /* ================= HERO & WORKFLOW BAR ================= */
+  .hero {
+    background: linear-gradient(135deg, var(--navy-2) 0%, var(--navy) 62%, #450A14 100%);
+    color: #FFFFFF;
+    padding: 20px 16px 18px;
+  }
+  .hero-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+  }
+  .hero h1 {
+    font-size: clamp(1.32rem, 3vw, 2.05rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.22;
+  }
+  .hero h1 span { color: #F87171; }
+  .hero-meta {
+    margin-top: 8px;
+    color: #CBD5E1;
+    font-size: 0.88rem;
+    line-height: 1.55;
+  }
+  .presenters-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .presenter-chip {
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #F8FAFC;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .presenter-chip strong { color: #FCA5A5; }
+
+  .workflow-ribbon {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+  .wf-step {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #E2E8F0;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .wf-step:hover { background: rgba(255, 255, 255, 0.18); }
+  .wf-step.active {
+    background: var(--crimson-bright);
+    border-color: #FCA5A5;
+    color: #FFFFFF;
+    box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.35);
+  }
+  .wf-arrow { color: #94A3B8; font-weight: 800; font-size: 0.85rem; }
+
+  /* ================= STICKY TAB NAV ================= */
+  .nav-wrap {
+    background: #FFFFFF;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  }
+  .nav-tabs {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 10px 14px;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+  .tab-btn {
+    border: 1px solid var(--border);
+    background: #F8FAFC;
+    color: var(--muted);
+    padding: 9px 15px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+  }
+  .tab-btn:hover { background: var(--crimson-tint); color: var(--crimson); border-color: #FECACA; }
+  .tab-btn.active {
+    background: var(--crimson);
+    color: #FFFFFF;
+    border-color: var(--crimson);
+    box-shadow: 0 2px 8px rgba(166, 25, 46, 0.28);
+  }
+
+  /* ================= MAIN LAYOUT ================= */
+  main {
+    max-width: 1240px;
+    width: 100%;
+    margin: 18px auto;
+    padding: 0 14px;
+    flex: 1;
+  }
+  .tab-panel { display: none; animation: fadeIn 0.25s ease; }
+  .tab-panel.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .grid-main { display: grid; grid-template-columns: 1.32fr 0.68fr; gap: 16px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+  @media (max-width: 960px) {
+    .grid-main, .grid-2 { grid-template-columns: 1fr; }
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .grid-3 { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 520px) {
+    .grid-3 { grid-template-columns: 1fr; }
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* ================= CARDS ================= */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+    width: 100%;
+  }
+  .card-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding-bottom: 9px;
+    border-bottom: 2px solid var(--crimson-soft);
+  }
+  .card-header h2, .card-header h3 {
+    font-size: 1.04rem;
+    font-weight: 800;
+    color: var(--navy);
+    line-height: 1.3;
+  }
+  .pill-tag {
+    background: var(--crimson-tint);
+    color: var(--crimson);
+    border: 1px solid #FECACA;
+    font-size: 0.72rem;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* ================= STATUS BADGES ================= */
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .status-green { background: var(--emerald-soft); color: #065F46; }
+  .status-amber { background: var(--amber-soft); color: #92400E; }
+  .status-red { background: var(--alert-soft); color: var(--crimson-dark); }
+
+  /* ================= METRIC / KPI CARDS ================= */
+  .metric-card {
+    background: #F8FAFC;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 10px;
+    text-align: center;
+  }
+  .metric-card .label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--subtle);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .metric-card .value {
+    font-size: 1.32rem;
+    font-weight: 800;
+    color: var(--navy);
+    margin: 4px 0 2px;
+    word-break: break-word;
+  }
+  .metric-card .sub {
+    font-size: 0.74rem;
+    color: var(--muted);
+  }
+  .metric-card.good { background: #ECFDF5; border-color: #A7F3D0; }
+  .metric-card.good .value { color: var(--emerald); }
+  .metric-card.warn { background: #FFFBEB; border-color: #FDE68A; }
+  .metric-card.warn .value { color: var(--amber); }
+  .metric-card.bad { background: #FEF2F2; border-color: #FECACA; }
+  .metric-card.bad .value { color: var(--alert); }
+
+  /* ================= TABLES (Responsive Scroll Wrapper) ================= */
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  table {
+    width: 100%;
+    min-width: 620px;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+  th {
+    background: var(--navy);
+    color: #FFFFFF;
+    text-align: left;
+    padding: 10px 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tbody tr:nth-child(even) { background: #F8FAFC; }
+  tbody tr:hover { background: var(--crimson-tint); }
+  .chem-mono {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.82rem;
+    color: var(--navy-2);
+  }
+  .jump-btn {
+    background: var(--crimson);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .jump-btn:hover { background: var(--crimson-dark); }
+
+  /* ================= EQUATION BOX ================= */
+  .eq-box {
+    background: var(--navy);
+    color: #F8FAFC;
+    border-left: 4px solid var(--crimson-bright);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.86rem;
+    margin-top: 12px;
+    line-height: 1.7;
+    overflow-x: auto;
+  }
+  .eq-box .eq-label {
+    color: #FCA5A5;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  /* ================= CONTROLS ================= */
+  .control-group { margin-bottom: 14px; }
+  .control-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+    color: var(--navy-2);
+  }
+  .val-pill {
+    background: var(--crimson-tint);
+    color: var(--crimson);
+    padding: 2px 9px;
+    border-radius: 6px;
+    font-weight: 800;
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--crimson);
+    cursor: pointer;
+    height: 7px;
+  }
+  select {
+    width: 100%;
+    padding: 9px 11px;
+    border-radius: 8px;
+    border: 1px solid #CBD5E1;
+    background: #FFFFFF;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--navy);
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #F8FAFC;
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 48px;
+    height: 26px;
+    flex-shrink: 0;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider-sw {
+    position: absolute; cursor: pointer; inset: 0;
+    background: #CBD5E1; border-radius: 999px; transition: 0.25s;
+  }
+  .slider-sw::before {
+    content: ""; position: absolute; height: 20px; width: 20px;
+    left: 3px; bottom: 3px; background: #FFFFFF; border-radius: 50%; transition: 0.25s;
+  }
+  .switch input:checked + .slider-sw { background: var(--emerald); }
+  .switch input:checked + .slider-sw::before { transform: translateX(22px); }
+
+  /* ================= CALLOUT BOXES ================= */
+  .note-box {
+    background: #FFFBEB;
+    border: 1px solid #FDE68A;
+    border-left: 4px solid var(--amber);
+    border-radius: 10px;
+    padding: 11px 13px;
+    font-size: 0.83rem;
+    color: #78350F;
+    margin-top: 12px;
+  }
+  .insight-box {
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
+    border-left: 4px solid var(--blue);
+    border-radius: 10px;
+    padding: 11px 13px;
+    font-size: 0.83rem;
+    color: #1E3A8A;
+    margin-top: 12px;
+  }
+
+  /* ================= SVG STAGES & ANIMATIONS ================= */
+  .svg-stage {
+    background: #F8FAFC;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px;
+    overflow: hidden;
+  }
+  .svg-stage svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  @keyframes moveRight {
+    0% { transform: translateX(0px); opacity: 0; }
+    12% { opacity: 1; }
+    88% { opacity: 1; }
+    100% { transform: translateX(155px); opacity: 0; }
+  }
+  @keyframes dashFlow {
+    to { stroke-dashoffset: -40; }
+  }
+  @keyframes sinkDown {
+    0% { transform: translateY(0px); opacity: 0.9; }
+    100% { transform: translateY(46px); opacity: 0.95; }
+  }
+  .anim-flow { stroke-dasharray: 8 6; animation: dashFlow 1.2s linear infinite; }
+  .anim-drop { animation: sinkDown 2.1s linear infinite; }
+
+  /* ================= QUIZ ================= */
+  .quiz-progress {
+    height: 10px; background: #E2E8F0; border-radius: 999px; overflow: hidden; margin-bottom: 16px;
+  }
+  .quiz-progress-bar {
+    height: 100%; background: var(--crimson); width: 0%; transition: width 0.3s ease;
+  }
+  .quiz-q { font-size: 1.04rem; font-weight: 800; margin-bottom: 14px; color: var(--navy); }
+  .quiz-opts { display: grid; gap: 10px; }
+  .quiz-opt {
+    text-align: left;
+    padding: 12px 14px;
+    border: 2px solid var(--border);
+    background: #FFFFFF;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    color: var(--navy);
+  }
+  .quiz-opt:hover:not(:disabled) { border-color: var(--crimson); background: var(--crimson-tint); }
+  .quiz-opt.correct { border-color: var(--emerald); background: var(--emerald-soft); color: #065F46; }
+  .quiz-opt.wrong { border-color: var(--alert); background: var(--alert-soft); color: var(--crimson-dark); }
+  .quiz-exp {
+    margin-top: 14px; padding: 12px 14px; border-radius: 10px;
+    background: #F1F5F9; border-left: 4px solid var(--navy); font-size: 0.86rem;
+  }
+
+  /* ================= BUTTONS & TOAST ================= */
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-weight: 700;
+    font-size: 0.86rem;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .btn-primary { background: var(--crimson); color: #FFFFFF; }
+  .btn-primary:hover { background: var(--crimson-dark); }
+  .btn-dark { background: var(--navy); color: #FFFFFF; }
+  .btn-dark:hover { background: #334155; }
+  .btn-outline { background: #FFFFFF; color: var(--navy); border: 1px solid #CBD5E1; }
+  .btn-outline:hover { background: #F1F5F9; }
+
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    background: var(--navy);
+    color: #FFFFFF;
+    border-left: 4px solid var(--emerald);
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px);
+    transition: all 0.25s ease;
+    z-index: 999;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* ================= FOOTER ================= */
+  footer {
+    background: var(--navy);
+    color: #CBD5E1;
+    padding: 18px 16px;
+    margin-top: 24px;
+    border-top: 3px solid var(--crimson-bright);
+    font-size: 0.8rem;
+  }
+  .footer-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .footer-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  /* ================= PRINT SUMMARY ================= */
+  #printSummary { display: none; }
+  @media print {
+    .nav-wrap, .footer-actions, .workflow-ribbon, .toast { display: none !important; }
+    body { background: #FFFFFF; color: #000000; }
+    #printSummary {
+      display: block !important;
+      border: 2px solid #A6192E;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 18px;
+      background: #FFFFFF;
+    }
+    .tab-panel { display: block !important; page-break-inside: avoid; }
+    .card { box-shadow: none; border: 1px solid #CBD5E1; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= TOP BAR ================= -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <svg width="44" height="44" viewBox="0 0 60 60" aria-label="E-JUST Emblem">
+        <rect x="2" y="2" width="56" height="56" rx="10" fill="#A6192E" stroke="#FFFFFF" stroke-width="2"/>
+        <circle cx="30" cy="27" r="14" fill="none" stroke="#FFFFFF" stroke-width="3.2"/>
+        <circle cx="30" cy="27" r="6" fill="#FFFFFF"/>
+        <path d="M16 46 H44" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M22 10 L30 5 L38 10" fill="none" stroke="#FCA5A5" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+      <div class="brand-text">
+        <div class="event">E-JUST Science &amp; Innovation Day</div>
+        <div class="tagline">Discover. Experiment. Innovate.</div>
+      </div>
+    </div>
+    <div class="header-badge">CHEM111 • SECTION 22 • INTERACTIVE LAB</div>
+  </div>
+</header>
+
+<!-- ================= HERO & WORKFLOW RIBBON ================= -->
+<section class="hero">
+  <div class="hero-inner">
+    <h1>Pollution Control Engineering — <span>Interactive Chemistry Lab</span></h1>
+    <p class="hero-meta">
+      Egypt-Japan University of Science and Technology (E-JUST) • Faculty of Engineering • Course: Chem111 • Section 22 • Instructor: Dr. Naglaa Farag
+    </p>
+    <div class="presenters-row" aria-label="Student Presenters">
+      <span class="presenter-chip"><strong>Presenter 1:</strong> Seifeldin Mohamed Hamouda (ID: 120260612)</span>
+      <span class="presenter-chip"><strong>Presenter 2:</strong> Karim Mohamed Ibrahim (ID: 120260077)</span>
+    </div>
+
+    <div class="workflow-ribbon" aria-label="Pollution control 5-step workflow">
+      <button class="wf-step active" data-target="overview">1. Source</button>
+      <span class="wf-arrow">→</span>
+      <button class="wf-step" data-target="overview">2. Measure</button>
+      <span class="wf-arrow">→</span>
+      <button class="wf-step" data-target="cat">3. Reduce</button>
+      <span class="wf-arrow">→</span>
+      <button class="wf-step" data-target="scrub">4. Treat</button>
+      <span class="wf-arrow">→</span>
+      <button class="wf-step" data-target="waste">5. Dispose</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STICKY NAVIGATION ================= -->
+<nav class="nav-wrap" aria-label="Lab Modules">
+  <div class="nav-tabs">
+    <button class="tab-btn active" data-tab="overview">Overview</button>
+    <button class="tab-btn" data-tab="cat">A: Catalytic Converter</button>
+    <button class="tab-btn" data-tab="scrub">B: Filters &amp; Scrubbers</button>
+    <button class="tab-btn" data-tab="co2">C: CO<sub>2</sub> Capture</button>
+    <button class="tab-btn" data-tab="waste">D: Waste Treatment</button>
+    <button class="tab-btn" data-tab="quiz">Exhibition Quiz</button>
+  </div>
+</nav>
+
+<main>
+  <!-- Dynamic Print Summary Block (visible only when printing) -->
+  <section id="printSummary"></section>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 1: OVERVIEW                                                       -->
+  <!-- ===================================================================== -->
+  <section id="tab-overview" class="tab-panel active">
+    <div class="card">
+      <div class="card-header">
+        <h2>Poster Abstract &amp; Aim</h2>
+        <span class="pill-tag">Law No. 4 of 1994</span>
+      </div>
+      <p style="font-size:0.92rem; color:#334155; margin-bottom:14px;">
+        Factories and cars emit harmful pollutants—including CO, NO<sub>x</sub>, unburned hydrocarbons (HC), particulate dust, SO<sub>2</sub>, CO<sub>2</sub>, and acidic heavy-metal wastewater—causing smog, acid rain, health hazards, and climate change. Pollution control engineering uses <strong>five core chemical and physical technologies</strong> to convert or capture these pollutants before release, helping facilities comply with environmental regulations such as <strong>Egypt’s Law No. 4 of 1994</strong>.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Technology</th>
+              <th>Pollutant Removed</th>
+              <th>Method</th>
+              <th>Key Balanced Equation</th>
+              <th>Explore</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Catalytic Converter</strong></td>
+              <td>CO, NO<sub>x</sub>, HC</td>
+              <td>Catalyst (Pt, Pd, Rh)</td>
+              <td class="chem-mono">2CO + O<sub>2</sub> → 2CO<sub>2</sub>; 2NO → N<sub>2</sub> + O<sub>2</sub></td>
+              <td><button class="jump-btn" data-jump="cat">Open Pod A →</button></td>
+            </tr>
+            <tr>
+              <td><strong>Bag Filter / ESP</strong></td>
+              <td>Dust (PM)</td>
+              <td>Physical / Electrostatic Trapping</td>
+              <td class="chem-mono">Charged / filtered solid capture</td>
+              <td><button class="jump-btn" data-jump="scrub">Open Pod B →</button></td>
+            </tr>
+            <tr>
+              <td><strong>Wet Scrubber</strong></td>
+              <td>SO<sub>2</sub>, acid gases</td>
+              <td>Acid–base neutralization</td>
+              <td class="chem-mono">SO<sub>2</sub> + CaCO<sub>3</sub> + &frac12;O<sub>2</sub> + 2H<sub>2</sub>O → CaSO<sub>4</sub>·2H<sub>2</sub>O↓ + CO<sub>2</sub></td>
+              <td><button class="jump-btn" data-jump="scrub">Open Pod B →</button></td>
+            </tr>
+            <tr>
+              <td><strong>CO<sub>2</sub> Capture</strong></td>
+              <td>CO<sub>2</sub></td>
+              <td>Reversible amine absorption</td>
+              <td class="chem-mono">2RNH<sub>2</sub> + CO<sub>2</sub> ⇌ RNHCOO<sup>−</sup> + RNH<sub>3</sub><sup>+</sup></td>
+              <td><button class="jump-btn" data-jump="co2">Open Pod C →</button></td>
+            </tr>
+            <tr>
+              <td><strong>Industrial Waste Plant</strong></td>
+              <td>Heavy metals, acids</td>
+              <td>Neutralization &amp; precipitation</td>
+              <td class="chem-mono">M<sup>n+</sup> + nOH<sup>−</sup> → M(OH)<sub>n</sub>(s)↓</td>
+              <td><button class="jump-btn" data-jump="waste">Open Pod D →</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <h3>Gaps &amp; Limitations</h3>
+          <span class="pill-tag" style="background:#FEF3C7; color:#92400E; border-color:#FDE68A;">Engineering Trade-offs</span>
+        </div>
+        <ul style="padding-left:18px; color:#334155; font-size:0.9rem; display:grid; gap:8px;">
+          <li><strong>Precious Metal Catalysts:</strong> Three-way converters require expensive Pt, Pd, and Rh that gradually lose active sites from thermal aging or sulfur/lead poisoning.</li>
+          <li><strong>CO<sub>2</sub> Thermal Energy Penalty:</strong> Regenerating amine solvents in the stripper column demands significant steam heat.</li>
+          <li><strong>Secondary Waste Handling:</strong> Scrubbers and wastewater plants produce solid gypsum, sludge, and spent filter media that require safe disposal or valorization.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Conclusions &amp; Outlook</h3>
+          <span class="pill-tag" style="background:#D1FAE5; color:#065F46; border-color:#A7F3D0;">Future Direction</span>
+        </div>
+        <ul style="padding-left:18px; color:#334155; font-size:0.9rem; display:grid; gap:8px;">
+          <li><strong>Integrated Multi-Stage Control:</strong> Combining source prevention, chemical capture, and end-of-pipe treatment achieves the highest environmental protection.</li>
+          <li><strong>Cleaner Mobility:</strong> Transitioning to electric vehicles and cleaner fuels eliminates tailpipe CO, NO<sub>x</sub>, and HC emissions at the source.</li>
+          <li><strong>Circular Economy:</strong> Reusing scrubber gypsum in construction and utilizing captured CO<sub>2</sub> turns waste streams into valuable industrial feedstocks.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3>Poster References</h3>
+        <span class="pill-tag">7 Sources</span>
+      </div>
+      <ol style="padding-left:20px; color:#334155; font-size:0.86rem; display:grid; gap:5px;">
+        <li>Heck, R.M. &amp; Farrauto, R.J. <em>Catalytic Air Pollution Control</em>. Wiley.</li>
+        <li>Cooper, C.D. &amp; Alley, F.C. <em>Air Pollution Control: A Design Approach</em>. Waveland Press.</li>
+        <li>Metcalf &amp; Eddy. <em>Wastewater Engineering: Treatment and Resource Recovery</em>. McGraw-Hill.</li>
+        <li>IPCC. <em>Special Report on Carbon Dioxide Capture and Storage</em>. Cambridge University Press, 2005.</li>
+        <li>Rochelle, G.T. (2009). Amine Scrubbing for CO<sub>2</sub> Capture. <em>Science</em>, 325(5948), 1652–1654.</li>
+        <li>Seinfeld, J.H. &amp; Pandis, S.N. <em>Atmospheric Chemistry and Physics: From Air Pollution to Climate Change</em>. Wiley.</li>
+        <li>Egypt. <em>Law No. 4 of 1994 Promulgating the Law Concerning the Environment</em>. EEAA.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 2: POD A — CATALYTIC CONVERTER                                    -->
+  <!-- ===================================================================== -->
+  <section id="tab-cat" class="tab-panel">
+    <div class="grid-main">
+      <div class="card">
+        <div class="card-header">
+          <h2>Pod A — Three-Way Catalytic Converter (Cars)</h2>
+          <span id="catStatusBadge" class="status-badge status-green">Optimal Stoichiometric Window</span>
+        </div>
+
+        <div class="svg-stage">
+          <svg viewBox="0 0 680 210" aria-label="Animated catalytic converter diagram">
+            <rect x="10" y="74" width="145" height="62" fill="#475569" rx="6"/>
+            <polygon points="155,74 205,34 475,34 525,74 525,136 475,176 205,176 155,136" fill="#0F172A" stroke="#A6192E" stroke-width="3"/>
+            <rect x="210" y="48" width="260" height="114" fill="#1E293B" rx="6"/>
+            <g stroke="#94A3B8" stroke-width="1.5" opacity="0.55">
+              <line x1="210" y1="68" x2="470" y2="68"/>
+              <line x1="210" y1="88" x2="470" y2="88"/>
+              <line x1="210" y1="108" x2="470" y2="108"/>
+              <line x1="210" y1="128" x2="470" y2="128"/>
+              <line x1="210" y1="148" x2="470" y2="148"/>
+            </g>
+            <rect x="525" y="74" width="145" height="62" fill="#334155" rx="6"/>
+
+            <text x="82" y="60" text-anchor="middle" font-size="12" font-weight="800" fill="#A6192E">HARMFUL EXHAUST</text>
+            <text x="82" y="156" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">CO • NOx • HC</text>
+            <text x="340" y="24" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0F172A">Honeycomb Monolith (Pt / Pd / Rh)</text>
+            <text x="598" y="60" text-anchor="middle" font-size="12" font-weight="800" fill="#059669">CLEANER GAS</text>
+            <text x="598" y="156" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">CO2 • N2 • H2O</text>
+
+            <g id="catParticlesIn"></g>
+            <g id="catParticlesOut"></g>
+          </svg>
+        </div>
+
+        <div class="grid-4" style="margin-top:14px;">
+          <div class="metric-card good" id="catEffCard">
+            <div class="label">Overall Conversion</div>
+            <div class="value" id="catEffVal">94%</div>
+            <div class="sub">3-way average</div>
+          </div>
+          <div class="metric-card">
+            <div class="label">Outlet CO</div>
+            <div class="value" id="catCoOut">0.05%</div>
+            <div class="sub">from 1.00% inlet</div>
+          </div>
+          <div class="metric-card">
+            <div class="label">Outlet NO<sub>x</sub></div>
+            <div class="value" id="catNoxOut">30 ppm</div>
+            <div class="sub">from 500 ppm</div>
+          </div>
+          <div class="metric-card">
+            <div class="label">Outlet HC</div>
+            <div class="value" id="catHcOut">18 ppm</div>
+            <div class="sub">from 300 ppm</div>
+          </div>
+        </div>
+
+        <div class="eq-box">
+          <span class="eq-label">Balanced Reactions &amp; Catalyst Roles</span>
+          • <strong>Pt / Pd (Oxidation):</strong> 2CO + O<sub>2</sub> → 2CO<sub>2</sub> &nbsp;|&nbsp; C<sub>x</sub>H<sub>y</sub> + (x + y/4)O<sub>2</sub> → xCO<sub>2</sub> + (y/2)H<sub>2</sub>O<br>
+          • <strong>Rh (Reduction):</strong> 2NO → N<sub>2</sub> + O<sub>2</sub> &nbsp;|&nbsp; 2NO + 2CO → N<sub>2</sub> + 2CO<sub>2</sub>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Controls &amp; Light-Off Curve</h3>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header"><span>Exhaust Gas Temperature</span><span class="val-pill"><span id="catTempLbl">420</span> °C</span></div>
+          <input type="range" id="catTemp" min="100" max="650" step="5" value="420">
+        </div>
+        <div class="control-group">
+          <div class="control-header"><span>Air-Fuel Equivalence Ratio (λ)</span><span class="val-pill">λ = <span id="catLambdaLbl">1.00</span></span></div>
+          <input type="range" id="catLambda" min="0.90" max="1.10" step="0.01" value="1.00">
+        </div>
+        <div class="control-group">
+          <div class="control-header"><span>Catalyst Condition</span></div>
+          <select id="catCond">
+            <option value="fresh">Fresh Catalyst (100% active sites)</option>
+            <option value="aged">Aged Catalyst (85% activity, higher light-off)</option>
+            <option value="poisoned">Lead / Sulfur Poisoned (35% activity)</option>
+          </select>
+        </div>
+
+        <div class="svg-stage" style="margin-top:10px;">
+          <svg viewBox="0 0 320 175" aria-label="Light-Off Curve Conversion vs Temperature">
+            <text x="160" y="16" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0F172A">Light-Off Curve (Conv. % vs. Temp)</text>
+            <!-- Shaded optimal thermal window 350-550 C -->
+            <rect x="158" y="28" width="95" height="112" fill="#D1FAE5" opacity="0.55"/>
+            <text x="205" y="42" text-anchor="middle" font-size="8.5" font-weight="800" fill="#065F46">Optimal (350–550°C)</text>
+            <line x1="40" y1="140" x2="300" y2="140" stroke="#334155" stroke-width="1.5"/>
+            <line x1="40" y1="140" x2="40" y2="28" stroke="#334155" stroke-width="1.5"/>
+            <text x="40" y="153" text-anchor="middle" font-size="9" fill="#475569">100</text>
+            <text x="135" y="153" text-anchor="middle" font-size="9" fill="#475569">300</text>
+            <text x="230" y="153" text-anchor="middle" font-size="9" fill="#475569">500</text>
+            <text x="300" y="153" text-anchor="middle" font-size="9" fill="#475569">650°C</text>
+            <text x="14" y="84" text-anchor="middle" font-size="9.5" fill="#475569" transform="rotate(-90 14 84)">Conv. (%)</text>
+            <path id="lightOffPath" fill="none" stroke="#A6192E" stroke-width="2.5"/>
+            <circle id="lightOffDot" cx="190" cy="40" r="6" fill="#059669" stroke="#FFFFFF" stroke-width="2"/>
+          </svg>
+        </div>
+        <div id="catInsight" class="insight-box">
+          At <strong>λ = 1.00</strong> and <strong>420 °C</strong>, Pt/Pd oxidation and Rh reduction operate together in the optimal three-way window.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 3: POD B — FILTERS & WET SCRUBBERS                                -->
+  <!-- ===================================================================== -->
+  <section id="tab-scrub" class="tab-panel">
+    <div class="grid-main">
+      <div class="card">
+        <div class="card-header">
+          <h2>Pod B — Factory Filters &amp; Wet Scrubbers (Stoichiometry)</h2>
+          <span id="scrubBadge" class="status-badge status-green">Full Control Active</span>
+        </div>
+
+        <div class="svg-stage">
+          <svg viewBox="0 0 680 215" aria-label="Factory bag filter, ESP, and limestone wet scrubber pipeline">
+            <rect x="20" y="96" width="68" height="88" fill="#475569" rx="4"/>
+            <rect x="35" y="44" width="38" height="56" fill="#64748B"/>
+            <text x="54" y="198" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0F172A">Factory</text>
+
+            <path d="M73 66 H175" stroke="#334155" stroke-width="18" fill="none"/>
+            <path d="M73 66 H175" stroke="#94A3B8" stroke-width="2.5" class="anim-flow" fill="none"/>
+
+            <!-- Bag Filter / ESP -->
+            <rect x="175" y="38" width="138" height="128" rx="8" fill="#F1F5F9" stroke="#0F172A" stroke-width="2.5"/>
+            <text x="244" y="58" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0F172A">Bag Filter / ESP</text>
+            <g stroke="#475569" stroke-width="4" stroke-linecap="round">
+              <line x1="205" y1="72" x2="205" y2="128"/>
+              <line x1="231" y1="72" x2="231" y2="128"/>
+              <line x1="257" y1="72" x2="257" y2="128"/>
+              <line x1="283" y1="72" x2="283" y2="128"/>
+            </g>
+            <!-- Trapped dust particles -->
+            <g id="svgDustGroup" fill="#64748B">
+              <circle cx="205" cy="90" r="3.5" class="anim-drop"/>
+              <circle cx="231" cy="82" r="3.5" class="anim-drop" style="animation-delay:0.5s"/>
+              <circle cx="257" cy="95" r="3.5" class="anim-drop" style="animation-delay:1.0s"/>
+            </g>
+            <text id="svgEspState" x="244" y="154" text-anchor="middle" font-size="10.5" font-weight="800" fill="#059669">ON (~99% Dust)</text>
+
+            <path d="M313 105 H386" stroke="#334155" stroke-width="18" fill="none"/>
+            <path d="M313 105 H386" stroke="#FBBF24" stroke-width="2.5" class="anim-flow" fill="none"/>
+
+            <!-- Wet Scrubber -->
+            <rect x="386" y="30" width="146" height="150" rx="10" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2.5"/>
+            <text x="459" y="50" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1E3A8A">Wet Scrubber</text>
+            <text x="459" y="65" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1E40AF">CaCO3 Slurry Spray</text>
+            <g id="svgGypsumGroup">
+              <circle cx="422" cy="88" r="4.5" fill="#FFFFFF" stroke="#3B82F6" class="anim-drop"/>
+              <circle cx="459" cy="78" r="4.5" fill="#FFFFFF" stroke="#3B82F6" class="anim-drop" style="animation-delay:0.6s"/>
+              <circle cx="494" cy="86" r="4.5" fill="#FFFFFF" stroke="#3B82F6" class="anim-drop" style="animation-delay:1.2s"/>
+            </g>
+            <rect x="392" y="152" width="134" height="22" rx="4" fill="#E2E8F0"/>
+            <text x="459" y="167" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">Gypsum: CaSO4·2H2O</text>
+
+            <path d="M532 66 H602 V40" stroke="#059669" stroke-width="18" fill="none" stroke-linejoin="round"/>
+            <text x="615" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#059669">Clean Gas</text>
+            <text id="svgScrubState" x="459" y="198" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1E3A8A">ON (~92% SO2)</text>
+          </svg>
+        </div>
+
+        <div class="grid-4" style="margin-top:14px;">
+          <div class="metric-card good" id="dustCard">
+            <div class="label">Dust Captured</div>
+            <div class="value" id="dustCapVal">9.90 kg/h</div>
+            <div class="sub">Outlet: <span id="dustOutVal">2.0</span> mg/Nm<sup>3</sup></div>
+          </div>
+          <div class="metric-card good" id="so2Card">
+            <div class="label">SO<sub>2</sub> Captured</div>
+            <div class="value" id="so2CapKg">78.89 kg/h</div>
+            <div class="sub"><span id="so2CapMol">1,231.4</span> mol/h</div>
+          </div>
+          <div class="metric-card">
+            <div class="label">CaCO<sub>3</sub> Required</div>
+            <div class="value" id="caco3Req">123.25 kg/h</div>
+            <div class="sub">1:1 molar ratio</div>
+          </div>
+          <div class="metric-card">
+            <div class="label">Gypsum Formed</div>
+            <div class="value" id="gypsumOut">212.01 kg/h</div>
+            <div class="sub">CaSO<sub>4</sub>·2H<sub>2</sub>O(s)</div>
+          </div>
+        </div>
+
+        <div class="insight-box" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <span><strong>Byproduct CO<sub>2</sub> Released:</strong> <span id="scrubCo2Out" style="font-weight:800;">54.19 kg/h</span> from limestone neutralization—motivating downstream CO<sub>2</sub> capture.</span>
+          <button class="jump-btn" data-jump="co2">Explore Pod C →</button>
+        </div>
+
+        <div class="eq-box">
+          <span class="eq-label">Limestone Wet Scrubbing Reaction (1 : 1 : 1 Stoichiometry)</span>
+          SO<sub>2</sub>(g) + CaCO<sub>3</sub>(s) + &frac12;O<sub>2</sub>(g) + 2H<sub>2</sub>O(l) → CaSO<sub>4</sub>·2H<sub>2</sub>O(s)↓ + CO<sub>2</sub>(g)<br>
+          Molar masses: SO<sub>2</sub> = 64.07 | CaCO<sub>3</sub> = 100.09 | CaSO<sub>4</sub>·2H<sub>2</sub>O = 172.17 | CO<sub>2</sub> = 44.01 g/mol (22.414 L/mol at Nm<sup>3</sup>)
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Controls &amp; Flow Parameters</h3>
+        </div>
+
+        <div class="toggle-row">
+          <span>Bag Filter / ESP (~99% Dust)</span>
+          <label class="switch"><input type="checkbox" id="espToggle" checked><span class="slider-sw"></span></label>
+        </div>
+        <div class="toggle-row">
+          <span>Wet Limestone Scrubber (~92% SO<sub>2</sub>)</span>
+          <label class="switch"><input type="checkbox" id="scrubToggle" checked><span class="slider-sw"></span></label>
+        </div>
+
+        <div class="control-group" style="margin-top:12px;">
+          <div class="control-header"><span>Flue Gas Flow Rate</span><span class="val-pill"><span id="flowLbl">50,000</span> Nm<sup>3</sup>/h</span></div>
+          <input type="range" id="scrubFlow" min="10000" max="100000" step="2500" value="50000">
+        </div>
+        <div class="control-group">
+          <div class="control-header"><span>Inlet Dust Concentration</span><span class="val-pill"><span id="dustLbl">200</span> mg/Nm<sup>3</sup></span></div>
+          <input type="range" id="scrubDust" min="50" max="500" step="10" value="200">
+        </div>
+        <div class="control-group">
+          <div class="control-header"><span>Inlet SO<sub>2</sub> Concentration</span><span class="val-pill"><span id="so2Lbl">600</span> ppm</span></div>
+          <input type="range" id="scrubSo2" min="100" max="1500" step="25" value="600">
+        </div>
+
+        <div class="note-box">
+          <strong>Mass Balance:</strong> Because 1 mol SO<sub>2</sub> reacts with 1 mol CaCO<sub>3</sub> to yield 1 mol CaSO<sub>4</sub>·2H<sub>2</sub>O and 1 mol CO<sub>2</sub>, gypsum mass output is ~2.69× the mass of SO<sub>2</sub> captured.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 4: POD C — CO2 CAPTURE                                            -->
+  <!-- ===================================================================== -->
+  <section id="tab-co2" class="tab-panel">
+    <div class="grid-main">
+      <div class="card">
+        <div class="card-header">
+          <h2>Pod C — CO<sub>2</sub> Capture (Amine Absorption &amp; Stripping)</h2>
+          <span id="co2Badge" class="status-badge status-green">High Capture Efficiency</span>
+        </div>
+
+        <div class="svg-stage">
+          <svg viewBox="0 0 680 230" aria-label="Dual column amine absorber and stripper loop">
+            <!-- Absorber -->
+            <rect x="110" y="42" width="112" height="150" rx="18" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2.5"/>
+            <text x="166" y="64" text-anchor="middle" font-size="12" font-weight="800" fill="#1E3A8A">Absorber</text>
+            <text x="166" y="80" text-anchor="middle" font-size="10" font-weight="600" fill="#1E40AF">~40 °C (Exothermic)</text>
+            <text x="166" y="128" text-anchor="middle" font-size="9.5" fill="#334155">CO2 binds to</text>
+            <text x="166" y="142" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1D4ED8">Lean Amine</text>
+
+            <!-- Flue gas in & Clean gas out -->
+            <path d="M18 174 H110" stroke="#A6192E" stroke-width="8" fill="none"/>
+            <text x="60" y="162" text-anchor="middle" font-size="10.5" font-weight="800" fill="#A6192E">Flue Gas</text>
+            <path d="M166 42 V16" stroke="#059669" stroke-width="8" fill="none"/>
+            <text x="166" y="12" text-anchor="middle" font-size="10.5" font-weight="800" fill="#059669">Treated Gas Out</text>
+
+            <!-- Heat Exchanger -->
+            <circle cx="330" cy="118" r="22" fill="#FFFFFF" stroke="#475569" stroke-width="2.5"/>
+            <text x="330" y="122" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0F172A">HX</text>
+
+            <!-- Rich amine pipe -->
+            <path d="M222 172 H330 V140 M330 96 V74 H442" stroke="#DC2626" stroke-width="5.5" fill="none" class="anim-flow"/>
+            <text x="330" y="188" text-anchor="middle" font-size="9.5" font-weight="800" fill="#A6192E">CO2-Rich Amine →</text>
+
+            <!-- Lean amine return -->
+            <path d="M442 174 H352 M308 118 H265 V62 H222" stroke="#2563EB" stroke-width="5" fill="none" class="anim-flow"/>
+            <text x="330" y="50" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1E40AF">← Regenerated Lean Amine</text>
+
+            <!-- Stripper -->
+            <rect x="442" y="42" width="112" height="150" rx="18" fill="#FEF3C7" stroke="#D97706" stroke-width="2.5"/>
+            <text x="498" y="64" text-anchor="middle" font-size="12" font-weight="800" fill="#92400E">Stripper</text>
+            <text x="498" y="80" text-anchor="middle" font-size="10" font-weight="700" fill="#B45309" id="svgStrTemp">120 °C (Endothermic)</text>
+            <rect x="462" y="148" width="72" height="26" rx="6" fill="#A6192E"/>
+            <text x="498" y="165" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">Reboiler</text>
+
+            <!-- Pure CO2 out -->
+            <path d="M498 42 V16 H618" stroke="#7C3AED" stroke-width="7" fill="none"/>
+            <text x="598" y="12" text-anchor="middle" font-size="10.5" font-weight="800" fill="#5B21B6">Pure CO2 → Storage</text>
+          </svg>
+        </div>
+
+        <div class="grid-4" style="margin-top:14px;">
+          <div class="metric-card good" id="co2CapCard">
+            <div class="label">Capture Efficiency</div>
+            <div class="value" id="co2CapVal">88%</div>
+            <div class="sub">CO<sub>2</sub> removed</div>
+          </div>
+          <div class="metric-card">
+            <div class="label">Pure CO<sub>2</sub> Captured</div>
+            <div class="value" id="co2MassVal">10,360</div>
+            <div class="sub">kg/h (50k Nm<sup>3</sup>/h)</div>
+          </div>
+          <div class="metric-card warn">
+            <div class="label">Energy Penalty</div>
+            <div class="value" id="co2EnergyVal">3.65</div>
+            <div class="sub">GJ / t CO<sub>2</sub></div>
+          </div>
+          <div class="metric-card good" id="co2SolventCard">
+            <div class="label">Solvent Health</div>
+            <div class="value" id="co2SolventVal" style="font-size:1.05rem;">Stable</div>
+            <div class="sub" id="co2SolventSub">&le; 125 °C safe</div>
+          </div>
+        </div>
+
+        <div class="eq-box">
+          <span class="eq-label">Reversible Amine Absorption &amp; Regeneration Chemistry</span>
+          2 RNH<sub>2</sub>(aq) + CO<sub>2</sub>(g) &nbsp;⇌&nbsp; RNHCOO<sup>−</sup>(aq) + RNH<sub>3</sub><sup>+</sup>(aq) + Heat<br>
+          • <strong>Absorber (~40 °C):</strong> Exothermic forward reaction binds CO<sub>2</sub> as carbamate.<br>
+          • <strong>Stripper (~120 °C):</strong> Endothermic reverse reaction releases pure CO<sub>2</sub> and regenerates lean amine.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Operating Controls</h3>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header"><span>Flue Gas CO<sub>2</sub> Concentration</span><span class="val-pill"><span id="co2ConcLbl">12</span>%</span></div>
+          <input type="range" id="co2Conc" min="4" max="20" step="1" value="12">
+        </div>
+        <div class="control-group">
+          <div class="control-header"><span>Amine Circulation Ratio (L/G)</span><span class="val-pill"><span id="co2LgLbl">3.2</span> L/Nm<sup>3</sup></span></div>
+          <input type="range" id="co2Lg" min="1.5" max="5.0" step="0.1" value="3.2">
+        </div>
+        <div class="control-group">
+          <div class="control-header"><span>Stripper Reboiler Temp</span><span class="val-pill"><span id="strTempLbl">120</span> °C</span></div>
+          <input type="range" id="strTemp" min="95" max="135" step="1" value="120">
+        </div>
+
+        <div id="co2Insight" class="insight-box">
+          Operating at <strong>120 °C</strong> balances high CO<sub>2</sub> desorption with manageable steam demand while protecting the amine solvent from thermal breakdown.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 5: POD D — INDUSTRIAL WASTE TREATMENT                             -->
+  <!-- ===================================================================== -->
+  <section id="tab-waste" class="tab-panel">
+    <div class="grid-main">
+      <div class="card">
+        <div class="card-header">
+          <h2>Pod D — Industrial Waste Treatment (Heavy Metals)</h2>
+          <span id="wasteBadge" class="status-badge status-green">Optimal Precipitation</span>
+        </div>
+
+        <div class="svg-stage">
+          <svg viewBox="0 0 680 215" aria-label="4-stage industrial wastewater neutralization and precipitation train">
+            <!-- Stage 1 -->
+            <rect x="14" y="56" width="132" height="104" rx="8" fill="#FEE2E2" stroke="#A6192E" stroke-width="2"/>
+            <text x="80" y="79" text-anchor="middle" font-size="11" font-weight="800" fill="#7F1222">1. Neutralization</text>
+            <text x="80" y="100" text-anchor="middle" font-size="10" fill="#334155">Inlet pH: <tspan id="svgInitPh" font-weight="800">2.5</tspan></text>
+            <text x="80" y="122" text-anchor="middle" font-size="9.5" fill="#A6192E">+ Base (OH⁻ / Lime)</text>
+
+            <path d="M146 108 H176" stroke="#334155" stroke-width="5" class="anim-flow"/>
+
+            <!-- Stage 2 -->
+            <rect x="176" y="56" width="138" height="104" rx="8" id="svgPrecipLiquid" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+            <text x="245" y="79" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">2. Precipitation</text>
+            <text x="245" y="100" text-anchor="middle" font-size="10" fill="#1E293B">Target pH: <tspan id="svgTgtPh" font-weight="800">9.2</tspan></text>
+            <text x="245" y="122" text-anchor="middle" font-size="10" font-weight="800" fill="#1E3A8A" id="svgMetalLbl">Cu(OH)2(s)↓</text>
+
+            <path d="M314 108 H344" stroke="#334155" stroke-width="5" class="anim-flow"/>
+
+            <!-- Stage 3 -->
+            <rect x="344" y="56" width="154" height="104" rx="8" id="svgClarifierLiquid" fill="#DBEAFE" stroke="#059669" stroke-width="2"/>
+            <text x="421" y="79" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">3. Settling Clarifier</text>
+            <rect id="svgSludge" x="346" y="132" width="150" height="26" rx="4" fill="#0D9488" opacity="0.92"/>
+            <text x="421" y="149" text-anchor="middle" font-size="9.5" font-weight="800" fill="#FFFFFF" id="svgSludgeLbl">Cu(OH)2 Sludge</text>
+
+            <path d="M498 92 H534" stroke="#059669" stroke-width="6"/>
+
+            <!-- Stage 4 -->
+            <rect x="534" y="56" width="132" height="104" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+            <text x="600" y="94" text-anchor="middle" font-size="11" font-weight="800" fill="#065F46">4. Clean Water</text>
+            <text x="600" y="114" text-anchor="middle" font-size="10" font-weight="700" fill="#047857" id="svgResText">~1.0 mg/L</text>
+            <text x="600" y="136" text-anchor="middle" font-size="9.5" fill="#475569">Treated discharge</text>
+          </svg>
+        </div>
+
+        <div class="grid-3" style="margin-top:14px;">
+          <div class="metric-card good" id="wasteRemCard">
+            <div class="label">Metal Removed</div>
+            <div class="value" id="wasteRemVal">98%</div>
+            <div class="sub">From <span id="wasteInLbl">50</span> mg/L</div>
+          </div>
+          <div class="metric-card">
+            <div class="label">Residual Metal</div>
+            <div class="value" id="wasteResVal">1.0 mg/L</div>
+            <div class="sub">Dissolved in effluent</div>
+          </div>
+          <div class="metric-card">
+            <div class="label">Sludge Status</div>
+            <div class="value" id="wasteSludgeVal" style="font-size:1.05rem;">Heavy Floc</div>
+            <div class="sub" id="wasteSolidSub">Cu(OH)<sub>2</sub>(s)</div>
+          </div>
+        </div>
+
+        <div class="eq-box" id="wasteEqBox">
+          <span class="eq-label">Dynamic Neutralization &amp; Precipitation Equations</span>
+          H<sup>+</sup>(aq) + OH<sup>−</sup>(aq) → H<sub>2</sub>O(l)<br>
+          Cu<sup>2+</sup>(aq) + 2OH<sup>−</sup>(aq) → Cu(OH)<sub>2</sub>(s)↓
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Controls &amp; Solubility Curve</h3>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header"><span>Heavy Metal Pollutant</span></div>
+          <select id="metalSelect">
+            <option value="cu">Copper — Cu²⁺ (optimal pH 8.5–10.5)</option>
+            <option value="zn">Zinc — Zn²⁺ (amphoteric, optimal pH 9.0–10.5)</option>
+            <option value="fe">Iron(III) — Fe³⁺ (non-amphoteric, optimal pH 6.5–9.5)</option>
+            <option value="pb">Lead — Pb²⁺ (amphoteric, optimal pH 9.5–10.5)</option>
+            <option value="cr">Chromium(III) — Cr³⁺ (amphoteric, optimal pH 8.0–9.5)</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <div class="control-header"><span>Initial Acidic pH</span><span class="val-pill"><span id="initPhLbl">2.5</span></span></div>
+          <input type="range" id="initPh" min="1.5" max="5.5" step="0.1" value="2.5">
+        </div>
+        <div class="control-group">
+          <div class="control-header"><span>Target Treatment pH</span><span class="val-pill"><span id="tgtPhLbl">9.2</span></span></div>
+          <input type="range" id="tgtPh" min="4.0" max="12.0" step="0.1" value="9.2">
+        </div>
+        <div class="control-group">
+          <div class="control-header"><span>Inlet Metal Concentration</span><span class="val-pill"><span id="inletConcLbl">50</span> mg/L</span></div>
+          <input type="range" id="inletConc" min="10" max="200" step="5" value="50">
+        </div>
+
+        <div class="svg-stage" style="margin-top:8px;">
+          <svg viewBox="0 0 320 175" aria-label="Residual metal concentration versus pH">
+            <text x="160" y="16" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0F172A">Residual Metal vs. pH</text>
+            <!-- Dynamic green shaded optimal pH band -->
+            <rect id="solOptBand" x="180" y="28" width="60" height="110" fill="#D1FAE5" opacity="0.65"/>
+            <line x1="40" y1="138" x2="300" y2="138" stroke="#334155" stroke-width="1.5"/>
+            <line x1="40" y1="138" x2="40" y2="28" stroke="#334155" stroke-width="1.5"/>
+            <!-- X-axis ticks: 4, 6, 8, 10, 12 -->
+            <text x="40" y="152" text-anchor="middle" font-size="9" fill="#475569">4</text>
+            <text x="105" y="152" text-anchor="middle" font-size="9" fill="#475569">6</text>
+            <text x="170" y="152" text-anchor="middle" font-size="9" fill="#475569">8</text>
+            <text x="235" y="152" text-anchor="middle" font-size="9" fill="#475569">10</text>
+            <text x="300" y="152" text-anchor="middle" font-size="9" fill="#475569">12</text>
+            <text x="170" y="167" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">Target pH</text>
+            <text x="14" y="84" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155" transform="rotate(-90 14 84)">Residual</text>
+            <path id="solCurvePath" fill="none" stroke="#2563EB" stroke-width="2.5"/>
+            <circle id="solDot" cx="209" cy="134" r="6" fill="#C8102E" stroke="#FFFFFF" stroke-width="2"/>
+          </svg>
+        </div>
+
+        <div id="wasteNote" class="note-box">
+          <!-- Dynamically populated for the currently selected metal -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 6: EXHIBITION QUIZ                                                -->
+  <!-- ===================================================================== -->
+  <section id="tab-quiz" class="tab-panel">
+    <div class="card" style="max-width:780px; margin:0 auto;">
+      <div class="card-header">
+        <h2>Exhibition Quick Quiz (6 Questions)</h2>
+        <span class="pill-tag" id="quizScoreTag">Score: 0 / 6</span>
+      </div>
+      <div class="quiz-progress"><div class="quiz-progress-bar" id="quizProgBar"></div></div>
+      <div id="quizBody"></div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <strong>Chem111 — Pollution Control Engineering Interactive Lab</strong> | Section 22 | Faculty of Engineering | E-JUST<br>
+      Instructor: Dr. Naglaa Farag • Presenters: <strong>Seifeldin Mohamed Hamouda (120260612)</strong> &amp; <strong>Karim Mohamed Ibrahim (120260077)</strong><br>
+      References: Heck &amp; Farrauto; Cooper &amp; Alley; Metcalf &amp; Eddy; IPCC CCS Report; Rochelle (2009); Seinfeld &amp; Pandis; Egypt Law No. 4 of 1994.
+    </div>
+    <div class="footer-actions">
+      <button class="btn btn-outline" id="resetAllBtn">Reset All Simulations</button>
+      <button class="btn btn-primary" id="printBtn">Print / Save Summary</button>
+    </div>
+  </div>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite">All simulations reset to default values.</div>
+
+<script>
+/* =========================================================================
+   1. NAVIGATION & WORKFLOW BAR
+   ========================================================================= */
+const tabBtns = document.querySelectorAll('.tab-btn');
+const wfBtns = document.querySelectorAll('.wf-step');
+const panels = document.querySelectorAll('.tab-panel');
+
+function activateTab(tabId) {
+  tabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+  panels.forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabId));
+  wfBtns.forEach(w => w.classList.toggle('active', w.dataset.target === tabId));
+}
+
+tabBtns.forEach(b => b.addEventListener('click', () => activateTab(b.dataset.tab)));
+wfBtns.forEach(w => w.addEventListener('click', () => activateTab(w.dataset.target)));
+document.querySelectorAll('[data-jump]').forEach(btn =>
+  btn.addEventListener('click', () => {
+    activateTab(btn.dataset.jump);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  })
+);
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+/* =========================================================================
+   2. POD A — THREE-WAY CATALYTIC CONVERTER
+   ========================================================================= */
+const catCondMap = {
+  fresh: { activity: 1.00, lightOff: 265 },
+  aged: { activity: 0.85, lightOff: 315 },
+  poisoned: { activity: 0.35, lightOff: 360 }
+};
+
+function calcCatSpecies(temp, lambda, condKey) {
+  const cfg = catCondMap[condKey];
+  const thermal = 1 / (1 + Math.exp(-(temp - cfg.lightOff) / 36));
+  const overheat = temp > 580 ? 1 - (temp - 580) * 0.0015 : 1;
+  const base = thermal * cfg.activity * overheat;
+
+  // Realistic lambda tradeoff: rich (<0.99) hurts CO/HC oxidation; lean (>1.01) hurts NOx reduction
+  const oxFactor = lambda < 1.00 ? Math.max(0.25, 1 - (1.00 - lambda) * 6.5) : 1.00;
+  const redFactor = lambda > 1.00 ? Math.max(0.18, 1 - (lambda - 1.00) * 7.8) : 1.00;
+
+  const coEff = Math.max(2, Math.min(98, base * oxFactor * 96));
+  const hcEff = Math.max(2, Math.min(98, base * oxFactor * 95));
+  const noxEff = Math.max(2, Math.min(98, base * redFactor * 95));
+  const overall = (coEff + hcEff + noxEff) / 3;
+  return { coEff, hcEff, noxEff, overall };
+}
+
+function renderCatParticles(overallEff) {
+  const gIn = document.getElementById('catParticlesIn');
+  const gOut = document.getElementById('catParticlesOut');
+  const inColors = ['#DC2626', '#EA580C', '#7C3AED'];
+  const cleanColors = ['#059669', '#2563EB', '#10B981'];
+  const cleanCount = Math.round((overallEff / 100) * 6);
+
+  gIn.innerHTML = '';
+  gOut.innerHTML = '';
+  for (let i = 0; i < 6; i++) {
+    const y = 86 + (i % 3) * 18;
+    const delay = (i * 0.34).toFixed(2);
+    gIn.innerHTML += `<circle cx="32" cy="${y}" r="5.5" fill="${inColors[i % 3]}" style="animation: moveRight 2.1s linear ${delay}s infinite;"/>`;
+    const outColor = i < cleanCount ? cleanColors[i % 3] : inColors[i % 3];
+    gOut.innerHTML += `<circle cx="485" cy="${y}" r="5.5" fill="${outColor}" style="animation: moveRight 2.1s linear ${delay}s infinite;"/>`;
+  }
+}
+
+function updateCat() {
+  const temp = Number(document.getElementById('catTemp').value);
+  const lambda = Number(document.getElementById('catLambda').value);
+  const cond = document.getElementById('catCond').value;
+
+  document.getElementById('catTempLbl').textContent = temp;
+  document.getElementById('catLambdaLbl').textContent = lambda.toFixed(2);
+
+  const res = calcCatSpecies(temp, lambda, cond);
+  document.getElementById('catEffVal').textContent = res.overall.toFixed(0) + '%';
+  document.getElementById('catCoOut').textContent = (1.00 * (1 - res.coEff / 100)).toFixed(2) + '%';
+  document.getElementById('catNoxOut').textContent = Math.round(500 * (1 - res.noxEff / 100)) + ' ppm';
+  document.getElementById('catHcOut').textContent = Math.round(300 * (1 - res.hcEff / 100)) + ' ppm';
+
+  renderCatParticles(res.overall);
+
+  // Light-off curve path
+  let d = '';
+  for (let t = 100; t <= 650; t += 10) {
+    const r = calcCatSpecies(t, lambda, cond);
+    const x = 40 + ((t - 100) / 550) * 260;
+    const y = 140 - (r.overall / 100) * 110;
+    d += (t === 100 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1) + ' ';
+  }
+  document.getElementById('lightOffPath').setAttribute('d', d);
+  const dx = 40 + ((temp - 100) / 550) * 260;
+  const dy = 140 - (res.overall / 100) * 110;
+  document.getElementById('lightOffDot').setAttribute('cx', dx.toFixed(1));
+  document.getElementById('lightOffDot').setAttribute('cy', dy.toFixed(1));
+
+  const badge = document.getElementById('catStatusBadge');
+  const card = document.getElementById('catEffCard');
+  const insight = document.getElementById('catInsight');
+
+  if (cond === 'poisoned') {
+    badge.className = 'status-badge status-red';
+    badge.textContent = 'Catalyst Poisoned';
+    card.className = 'metric-card bad';
+    insight.innerHTML = '<strong>Poisoned Catalyst:</strong> Lead or sulfur coats Pt/Pd/Rh active sites, slashing conversion efficiency even at optimal temperature.';
+  } else if (temp < 260) {
+    badge.className = 'status-badge status-red';
+    badge.textContent = 'Cold Start (< Light-Off)';
+    card.className = 'metric-card bad';
+    insight.innerHTML = '<strong>Cold Start:</strong> Exhaust gas is below light-off temperature (~250–300 °C), so CO, NO<sub>x</sub>, and HC pass through largely unconverted.';
+  } else if (lambda < 0.99) {
+    badge.className = 'status-badge status-amber';
+    badge.textContent = 'Rich Mixture (Low O₂)';
+    card.className = 'metric-card warn';
+    insight.innerHTML = `<strong>Rich Air-Fuel (λ = ${lambda.toFixed(2)}):</strong> Insufficient O<sub>2</sub> limits Pt/Pd oxidation, raising outlet CO and unburned HC.`;
+  } else if (lambda > 1.01) {
+    badge.className = 'status-badge status-amber';
+    badge.textContent = 'Lean Mixture (High O₂)';
+    card.className = 'metric-card warn';
+    insight.innerHTML = `<strong>Lean Air-Fuel (λ = ${lambda.toFixed(2)}):</strong> Excess O<sub>2</sub> inhibits Rhodium reduction, causing outlet NO<sub>x</sub> to spike.`;
+  } else {
+    badge.className = 'status-badge status-green';
+    badge.textContent = 'Optimal Stoichiometric Window';
+    card.className = 'metric-card good';
+    insight.innerHTML = `At <strong>λ = ${lambda.toFixed(2)}</strong> and <strong>${temp} °C</strong>, Pt/Pd oxidation and Rh reduction work together in the optimal three-way window.`;
+  }
+}
+['catTemp', 'catLambda', 'catCond'].forEach(id =>
+  document.getElementById(id).addEventListener('input', updateCat)
+);
+
+/* =========================================================================
+   3. POD B — FACTORY FILTERS & WET SCRUBBERS (Exact Stoichiometry)
+   ========================================================================= */
+function updateScrubber() {
+  const espOn = document.getElementById('espToggle').checked;
+  const scrubOn = document.getElementById('scrubToggle').checked;
+  const flow = Number(document.getElementById('scrubFlow').value); // Nm³/h
+  const dustIn = Number(document.getElementById('scrubDust').value); // mg/Nm³
+  const so2Ppm = Number(document.getElementById('scrubSo2').value); // ppmv
+
+  document.getElementById('flowLbl').textContent = flow.toLocaleString();
+  document.getElementById('dustLbl').textContent = dustIn;
+  document.getElementById('so2Lbl').textContent = so2Ppm;
+
+  const dustEff = espOn ? 0.99 : 0;
+  const dustCapKgH = (flow * dustIn * dustEff) / 1e6;
+  const dustOutMg = dustIn * (1 - dustEff);
+
+  // Exact ideal gas volume at Nm³: 22.414 L/mol = 0.022414 Nm³/mol
+  const so2VolNm3H = flow * (so2Ppm / 1e6);
+  const so2InMolH = so2VolNm3H / 0.022414;
+  const scrubEff = scrubOn ? 0.92 : 0;
+  const so2CapMolH = so2InMolH * scrubEff;
+
+  const so2CapKgH = (so2CapMolH * 64.07) / 1000;
+  const caco3KgH = (so2CapMolH * 100.09) / 1000;
+  const gypsumKgH = (so2CapMolH * 172.17) / 1000;
+  const co2ByprodKgH = (so2CapMolH * 44.01) / 1000;
+
+  document.getElementById('dustCapVal').textContent = dustCapKgH.toFixed(2) + ' kg/h';
+  document.getElementById('dustOutVal').textContent = dustOutMg.toFixed(1);
+  document.getElementById('so2CapKg').textContent = so2CapKgH.toFixed(2) + ' kg/h';
+  document.getElementById('so2CapMol').textContent = so2CapMolH.toFixed(1);
+  document.getElementById('caco3Req').textContent = caco3KgH.toFixed(2) + ' kg/h';
+  document.getElementById('gypsumOut').textContent = gypsumKgH.toFixed(2) + ' kg/h';
+  document.getElementById('scrubCo2Out').textContent = co2ByprodKgH.toFixed(2) + ' kg/h';
+
+  document.getElementById('svgEspState').textContent = espOn ? 'ON (~99% Dust)' : 'OFF (Bypassed)';
+  document.getElementById('svgEspState').setAttribute('fill', espOn ? '#059669' : '#DC2626');
+  document.getElementById('svgDustGroup').style.opacity = espOn ? '1' : '0';
+
+  document.getElementById('svgScrubState').textContent = scrubOn ? 'ON (~92% SO2)' : 'OFF (Bypassed)';
+  document.getElementById('svgScrubState').setAttribute('fill', scrubOn ? '#1E3A8A' : '#DC2626');
+  document.getElementById('svgGypsumGroup').style.opacity = scrubOn ? '1' : '0';
+
+  document.getElementById('dustCard').className = espOn ? 'metric-card good' : 'metric-card bad';
+  document.getElementById('so2Card').className = scrubOn ? 'metric-card good' : 'metric-card bad';
+
+  const badge = document.getElementById('scrubBadge');
+  if (espOn && scrubOn) {
+    badge.className = 'status-badge status-green'; badge.textContent = 'Full Control Active';
+  } else if (espOn || scrubOn) {
+    badge.className = 'status-badge status-amber'; badge.textContent = 'Partial Control Active';
+  } else {
+    badge.className = 'status-badge status-red'; badge.textContent = 'Controls Bypassed';
+  }
+}
+['espToggle', 'scrubToggle', 'scrubFlow', 'scrubDust', 'scrubSo2'].forEach(id =>
+  document.getElementById(id).addEventListener('input', updateScrubber)
+);
+
+/* =========================================================================
+   4. POD C — CO2 CAPTURE (AMINE ABSORPTION & STRIPPING)
+   ========================================================================= */
+function updateCO2() {
+  const conc = Number(document.getElementById('co2Conc').value); // %
+  const lg = Number(document.getElementById('co2Lg').value);     // L/Nm³
+  const strT = Number(document.getElementById('strTemp').value); // °C
+
+  document.getElementById('co2ConcLbl').textContent = conc;
+  document.getElementById('co2LgLbl').textContent = lg.toFixed(1);
+  document.getElementById('strTempLbl').textContent = strT;
+  document.getElementById('svgStrTemp').textContent = strT + ' °C (Endothermic)';
+
+  const lgFactor = Math.min(1.0, 0.48 + ((lg - 1.5) / 3.5) * 0.52);
+  const tempFactor = Math.min(1.0, 0.58 + ((strT - 95) / 40) * 0.42);
+  const eff = Math.max(25, Math.min(95, lgFactor * tempFactor * 96));
+
+  // Reference 50,000 Nm³/h flue gas
+  const co2InMolH = (50000 * (conc / 100)) / 0.022414;
+  const co2CapKgH = (co2InMolH * (eff / 100) * 44.01) / 1000;
+  const energy = 2.6 + ((strT - 95) / 40) * 1.45 + ((lg - 1.5) / 3.5) * 0.65;
+
+  document.getElementById('co2CapVal').textContent = eff.toFixed(0) + '%';
+  document.getElementById('co2MassVal').textContent = Math.round(co2CapKgH).toLocaleString();
+  document.getElementById('co2EnergyVal').textContent = energy.toFixed(2);
+
+  const capCard = document.getElementById('co2CapCard');
+  const badge = document.getElementById('co2Badge');
+  if (eff >= 80) {
+    badge.className = 'status-badge status-green'; badge.textContent = 'High Capture Efficiency';
+    capCard.className = 'metric-card good';
+  } else if (eff >= 60) {
+    badge.className = 'status-badge status-amber'; badge.textContent = 'Moderate Capture';
+    capCard.className = 'metric-card warn';
+  } else {
+    badge.className = 'status-badge status-red'; badge.textContent = 'Low Capture';
+    capCard.className = 'metric-card bad';
+  }
+
+  const solvCard = document.getElementById('co2SolventCard');
+  const solvVal = document.getElementById('co2SolventVal');
+  const solvSub = document.getElementById('co2SolventSub');
+  const insight = document.getElementById('co2Insight');
+
+  if (strT > 125) {
+    solvCard.className = 'metric-card bad';
+    solvVal.textContent = 'Degrading!';
+    solvSub.textContent = '> 125 °C thermal risk';
+    insight.innerHTML = `<strong>Thermal Degradation Warning (${strT} °C):</strong> Above 125 °C, amine solvents break down faster and corrode equipment while raising the energy penalty to <strong>${energy.toFixed(2)} GJ/t CO<sub>2</sub></strong>.`;
+  } else {
+    solvCard.className = 'metric-card good';
+    solvVal.textContent = 'Stable';
+    solvSub.textContent = '≤ 125 °C safe';
+    insight.innerHTML = `Operating at <strong>${strT} °C</strong> and <strong>L/G = ${lg.toFixed(1)} L/Nm<sup>3</sup></strong> balances CO<sub>2</sub> capture (${eff.toFixed(0)}%) against a thermal penalty of <strong>${energy.toFixed(2)} GJ/t CO<sub>2</sub></strong>.`;
+  }
+}
+['co2Conc', 'co2Lg', 'strTemp'].forEach(id =>
+  document.getElementById(id).addEventListener('input', updateCO2)
+);
+
+/* =========================================================================
+   5. POD D — INDUSTRIAL WASTE TREATMENT (5 Chemically Accurate Profiles)
+   ========================================================================= */
+const metalProfiles = {
+  cu: {
+    ion: 'Cu<sup>2+</sup>',
+    solidHtml: 'Cu(OH)<sub>2</sub>(s)',
+    solidSvg: 'Cu(OH)2(s)↓',
+    sludgeLabel: 'Cu(OH)2 Sludge',
+    sludgeColor: '#0D9488',
+    optMin: 8.5, optMax: 10.5, optCenter: 9.5,
+    ohCount: 2,
+    amphotericStart: 11.5, amphotericSlope: 0.28,
+    note: '<strong>Copper — Cu<sup>2+</sup>:</strong> Precipitates as blue-teal Cu(OH)<sub>2</sub> floc across pH 8.5–10.5. Only shows slight amphoteric redissolution above pH 11.5 as [Cu(OH)<sub>4</sub>]<sup>2−</sup>.'
+  },
+  zn: {
+    ion: 'Zn<sup>2+</sup>',
+    solidHtml: 'Zn(OH)<sub>2</sub>(s)',
+    solidSvg: 'Zn(OH)2(s)↓',
+    sludgeLabel: 'Zn(OH)2 Sludge',
+    sludgeColor: '#94A3B8',
+    optMin: 9.0, optMax: 10.5, optCenter: 9.7,
+    ohCount: 2,
+    amphotericStart: 10.8, amphotericSlope: 0.85,
+    note: '<strong>Zinc — Zn<sup>2+</sup> (Strongly Amphoteric):</strong> Forms white-gray Zn(OH)<sub>2</sub> floc at pH 9.0–10.5, but visibly redissolves above pH 10.8 as zincate ions [Zn(OH)<sub>4</sub>]<sup>2−</sup>—watch the curve climb on the right!'
+  },
+  fe: {
+    ion: 'Fe<sup>3+</sup>',
+    solidHtml: 'Fe(OH)<sub>3</sub>(s)',
+    solidSvg: 'Fe(OH)3(s)↓',
+    sludgeLabel: 'Fe(OH)3 Sludge',
+    sludgeColor: '#9A3412',
+    optMin: 6.5, optMax: 9.5, optCenter: 8.0,
+    ohCount: 3,
+    amphotericStart: 99, amphotericSlope: 0,
+    note: '<strong>Iron(III) — Fe<sup>3+</sup> (Non-Amphoteric):</strong> Precipitates readily as rust-brown Fe(OH)<sub>3</sub> floc from pH 6.5 upward and remains insoluble even at high pH (flat curve on the right).'
+  },
+  pb: {
+    ion: 'Pb<sup>2+</sup>',
+    solidHtml: 'Pb(OH)<sub>2</sub>(s)',
+    solidSvg: 'Pb(OH)2(s)↓',
+    sludgeLabel: 'Pb(OH)2 Sludge',
+    sludgeColor: '#CBD5E1',
+    optMin: 9.5, optMax: 10.5, optCenter: 10.0,
+    ohCount: 2,
+    amphotericStart: 11.0, amphotericSlope: 0.65,
+    note: '<strong>Lead — Pb<sup>2+</sup> (Amphoteric):</strong> Forms off-white Pb(OH)<sub>2</sub> precipitate in a narrow optimal window (pH 9.5–10.5) and redissolves above pH 11 as plumbite [Pb(OH)<sub>3</sub>]<sup>−</sup>.'
+  },
+  cr: {
+    ion: 'Cr<sup>3+</sup>',
+    solidHtml: 'Cr(OH)<sub>3</sub>(s)',
+    solidSvg: 'Cr(OH)3(s)↓',
+    sludgeLabel: 'Cr(OH)3 Sludge',
+    sludgeColor: '#4D7C0F',
+    optMin: 8.0, optMax: 9.5, optCenter: 8.75,
+    ohCount: 3,
+    amphotericStart: 10.5, amphotericSlope: 0.72,
+    note: '<strong>Chromium(III) — Cr<sup>3+</sup> (Amphoteric):</strong> Precipitates as gray-green Cr(OH)<sub>3</sub> floc at pH 8.0–9.5 and redissolves above pH 10.5 as chromite [Cr(OH)<sub>4</sub>]<sup>−</sup>.'
+  }
+};
+
+function calcMetalRemoval(key, pH) {
+  const m = metalProfiles[key];
+  let rem;
+  if (pH < m.optMin) {
+    const dist = m.optMin - pH;
+    rem = 98 * Math.exp(-(dist * dist) / 2.2);
+  } else if (pH <= m.optMax) {
+    rem = 98;
+  } else {
+    // Above optimal max: non-amphoteric stays flat, amphoteric drops past start pH
+    if (m.amphotericSlope === 0) {
+      rem = 98;
+    } else if (pH <= m.amphotericStart) {
+      rem = 98 - (pH - m.optMax) * 4;
+    } else {
+      const over = pH - m.amphotericStart;
+      rem = Math.max(12, 95 * Math.exp(-over * m.amphotericSlope));
+    }
+  }
+  return Math.max(4, Math.min(98.5, rem));
+}
+
+function updateWaste() {
+  const key = document.getElementById('metalSelect').value;
+  const initPh = Number(document.getElementById('initPh').value);
+  const tgtPh = Number(document.getElementById('tgtPh').value);
+  const inlet = Number(document.getElementById('inletConc').value);
+  const m = metalProfiles[key];
+
+  document.getElementById('initPhLbl').textContent = initPh.toFixed(1);
+  document.getElementById('tgtPhLbl').textContent = tgtPh.toFixed(1);
+  document.getElementById('inletConcLbl').textContent = inlet;
+  document.getElementById('wasteInLbl').textContent = inlet;
+
+  document.getElementById('svgInitPh').textContent = initPh.toFixed(1);
+  document.getElementById('svgTgtPh').textContent = tgtPh.toFixed(1);
+  document.getElementById('svgMetalLbl').textContent = m.solidSvg;
+  document.getElementById('svgSludgeLbl').textContent = m.sludgeLabel;
+  document.getElementById('svgSludge').setAttribute('fill', m.sludgeColor);
+  document.getElementById('svgSludgeLbl').setAttribute('fill', key === 'pb' || key === 'zn' ? '#0F172A' : '#FFFFFF');
+
+  const remPct = calcMetalRemoval(key, tgtPh);
+  const resMgL = inlet * (1 - remPct / 100);
+
+  document.getElementById('wasteRemVal').textContent = remPct.toFixed(0) + '%';
+  document.getElementById('wasteResVal').textContent = resMgL.toFixed(1) + ' mg/L';
+  document.getElementById('svgResText').textContent = '~' + resMgL.toFixed(1) + ' mg/L';
+  document.getElementById('wasteSolidSub').innerHTML = m.solidHtml;
+  document.getElementById('wasteSludgeVal').textContent = remPct >= 80 ? 'Heavy Floc' : (remPct >= 45 ? 'Light Floc' : 'Dissolved');
+
+  const sludgeH = Math.max(6, (remPct / 100) * 32);
+  document.getElementById('svgSludge').setAttribute('height', sludgeH.toFixed(1));
+  document.getElementById('svgSludge').setAttribute('y', (158 - sludgeH).toFixed(1));
+
+  // Dynamic equation & note box
+  document.getElementById('wasteEqBox').innerHTML = `
+    <span class="eq-label">Dynamic Neutralization &amp; Precipitation Equations</span>
+    H<sup>+</sup>(aq) + OH<sup>−</sup>(aq) → H<sub>2</sub>O(l)<br>
+    ${m.ion}(aq) + ${m.ohCount}OH<sup>−</sup>(aq) → ${m.solidHtml}↓`;
+  document.getElementById('wasteNote').innerHTML = m.note;
+
+  // Status badge
+  const badge = document.getElementById('wasteBadge');
+  const card = document.getElementById('wasteRemCard');
+  if (remPct >= 85) {
+    badge.className = 'status-badge status-green'; badge.textContent = 'Optimal Precipitation';
+    card.className = 'metric-card good';
+  } else if (remPct >= 50) {
+    badge.className = 'status-badge status-amber'; badge.textContent = 'Partial Removal';
+    card.className = 'metric-card warn';
+  } else {
+    badge.className = 'status-badge status-red'; badge.textContent = 'Poor Removal — Adjust pH';
+    card.className = 'metric-card bad';
+  }
+
+  // Optimal green band on SVG chart (pH 4 to 12 -> x 40 to 300)
+  const xMin = 40 + ((m.optMin - 4) / 8) * 260;
+  const xMax = 40 + ((m.optMax - 4) / 8) * 260;
+  document.getElementById('solOptBand').setAttribute('x', xMin.toFixed(1));
+  document.getElementById('solOptBand').setAttribute('width', (xMax - xMin).toFixed(1));
+
+  // Solubility curve
+  let d = '';
+  for (let ph = 4.0; ph <= 12.0; ph += 0.2) {
+    const r = calcMetalRemoval(key, ph);
+    const fracRes = 1 - r / 100;
+    const x = 40 + ((ph - 4.0) / 8.0) * 260;
+    const y = 138 - fracRes * 106;
+    d += (ph === 4.0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1) + ' ';
+  }
+  document.getElementById('solCurvePath').setAttribute('d', d);
+
+  const dx = 40 + ((tgtPh - 4.0) / 8.0) * 260;
+  const dy = 138 - (1 - remPct / 100) * 106;
+  document.getElementById('solDot').setAttribute('cx', dx.toFixed(1));
+  document.getElementById('solDot').setAttribute('cy', dy.toFixed(1));
+}
+['metalSelect', 'initPh', 'tgtPh', 'inletConc'].forEach(id =>
+  document.getElementById(id).addEventListener('input', updateWaste)
+);
+
+/* =========================================================================
+   6. EXHIBITION QUIZ (6 QUESTIONS)
+   ========================================================================= */
+const quizQuestions = [
+  {
+    q: '1. In a three-way catalytic converter, which precious metal primarily catalyzes the reduction of NOx into N₂ and O₂?',
+    opts: ['Platinum (Pt)', 'Rhodium (Rh)', 'Iron (Fe)', 'Calcium (Ca)'],
+    ans: 1,
+    exp: 'Platinum (Pt) and Palladium (Pd) drive oxidation of CO and hydrocarbons, whereas Rhodium (Rh) catalyzes the reduction of NOx into harmless N₂ and O₂.'
+  },
+  {
+    q: '2. How do Bag Filters / ESPs differ from Wet Scrubbers in a factory flue-gas treatment train?',
+    opts: [
+      'Bag filters/ESPs trap solid dust particles physically/electrostatically; wet scrubbers neutralize acidic gases like SO₂ chemically',
+      'Both only remove CO₂',
+      'Wet scrubbers only trap dry dust',
+      'Bag filters use platinum catalysts'
+    ],
+    ans: 0,
+    exp: 'Bag filters and electrostatic precipitators (ESPs) capture particulate matter (dust), while limestone wet scrubbers use acid–base chemistry to neutralize SO₂.'
+  },
+  {
+    q: '3. According to 1:1 wet scrubbing stoichiometry (SO₂ + CaCO₃ + ½O₂ + 2H₂O → CaSO₄·2H₂O + CO₂), 1 mole of captured SO₂ produces:',
+    opts: ['0.5 mole of gypsum', '1 mole of solid gypsum (CaSO₄·2H₂O)', '2 moles of sulfuric acid', 'No solid byproduct'],
+    ans: 1,
+    exp: 'The balanced reaction has a 1:1:1 molar ratio between SO₂, CaCO₃, and gypsum (CaSO₄·2H₂O), which can be reused in construction materials.'
+  },
+  {
+    q: '4. Why does amine-based CO₂ capture carry a significant energy penalty?',
+    opts: [
+      'The absorber must be frozen below 0 °C',
+      'Large amounts of thermal steam are needed in the stripper (~120 °C) to reverse the reaction and regenerate the amine solvent',
+      'It requires high-voltage lightning',
+      'Amine solvents must be burned after one use'
+    ],
+    ans: 1,
+    exp: 'Reversing the exothermic amine–CO₂ reaction in the stripper column requires substantial reboiler heat, making thermal energy the main limitation.'
+  },
+  {
+    q: '5. What happens to precipitated zinc hydroxide Zn(OH)₂ if wastewater treatment pH is pushed too high (above ~10.8)?',
+    opts: [
+      'It turns into metallic iron',
+      'It redissolves as soluble zincate ions [Zn(OH)₄]²⁻ because Zn(OH)₂ is amphoteric',
+      'It evaporates as a gas',
+      'Removal efficiency reaches 100%'
+    ],
+    ans: 1,
+    exp: 'Zn(OH)₂ is amphoteric: raising pH too high causes it to react with excess OH⁻ and redissolve into [Zn(OH)₄]²⁻, increasing residual zinc in the effluent.'
+  },
+  {
+    q: '6. Which Egyptian law sets statutory environmental emission limits cited on our poster, and what strategy works best to meet it?',
+    opts: [
+      'Law No. 4 of 1994 — combining source prevention, chemical capture, and multi-stage treatment',
+      'Law No. 99 of 2020 — relying on a single filter only',
+      'Law No. 12 of 1981 — diluting exhaust with air',
+      'Law No. 7 of 2005 — venting gases at night'
+    ],
+    ans: 0,
+    exp: 'Egypt’s Law No. 4 of 1994 establishes national environmental standards; integrating prevention, capture, and treatment delivers the strongest compliance.'
+  }
+];
+
+let qIndex = 0, qScore = 0, qAnswered = false;
+function renderQuiz() {
+  const body = document.getElementById('quizBody');
+  document.getElementById('quizScoreTag').textContent = `Score: ${qScore} / ${quizQuestions.length}`;
+  document.getElementById('quizProgBar').style.width = `${(qIndex / quizQuestions.length) * 100}%`;
+
+  if (qIndex >= quizQuestions.length) {
+    document.getElementById('quizProgBar').style.width = '100%';
+    const banner = qScore === 6 ? '6/6 — Pollution Control Master!' : qScore >= 4 ? 'Great Score — Exhibition Ready!' : 'Good Attempt — Explore the Simulators & Retry!';
+    body.innerHTML = `
+      <div style="text-align:center; padding:18px 8px;">
+        <div style="font-size:1.5rem; font-weight:800; color:#A6192E; margin-bottom:8px;">${banner}</div>
+        <p style="color:#475569; margin-bottom:18px;">Final Score: <strong>${qScore} / ${quizQuestions.length}</strong></p>
+        <button class="btn btn-primary" onclick="restartQuiz()">Retake Quiz</button>
+      </div>`;
+    return;
+  }
+
+  const item = quizQuestions[qIndex];
+  qAnswered = false;
+  body.innerHTML = `
+    <div class="quiz-q">${item.q}</div>
+    <div class="quiz-opts">
+      ${item.opts.map((opt, idx) => `<button class="quiz-opt" onclick="answerQuiz(${idx})">${opt}</button>`).join('')}
+    </div>
+    <div id="quizExpWrap"></div>`;
+}
+
+window.answerQuiz = function(idx) {
+  if (qAnswered) return;
+  qAnswered = true;
+  const item = quizQuestions[qIndex];
+  document.querySelectorAll('.quiz-opt').forEach((b, i) => {
+    b.disabled = true;
+    if (i === item.ans) b.classList.add('correct');
+    else if (i === idx && i !== item.ans) b.classList.add('wrong');
+  });
+  if (idx === item.ans) qScore++;
+  document.getElementById('quizScoreTag').textContent = `Score: ${qScore} / ${quizQuestions.length}`;
+  document.getElementById('quizExpWrap').innerHTML = `
+    <div class="quiz-exp"><strong>${idx === item.ans ? 'Correct!' : 'Not quite:'}</strong> ${item.exp}</div>
+    <div style="margin-top:14px; text-align:right;">
+      <button class="btn btn-dark" onclick="nextQuestion()">${qIndex < quizQuestions.length - 1 ? 'Next Question →' : 'View Final Score'}</button>
+    </div>`;
+};
+window.nextQuestion = function() { qIndex++; renderQuiz(); };
+window.restartQuiz = function() { qIndex = 0; qScore = 0; renderQuiz(); };
+
+/* =========================================================================
+   7. PRINT SUMMARY & RESET ALL
+   ========================================================================= */
+function populatePrintSummary() {
+  const metalKey = document.getElementById('metalSelect').value;
+  document.getElementById('printSummary').innerHTML = `
+    <h2 style="color:#A6192E; margin-bottom:6px;">E-JUST Science &amp; Innovation Day — Live Simulation Summary</h2>
+    <p style="font-size:0.86rem; margin-bottom:10px;">
+      <strong>Course:</strong> Chem111 (Section 22) | <strong>Instructor:</strong> Dr. Naglaa Farag<br>
+      <strong>Presenters:</strong> Seifeldin Mohamed Hamouda (ID: 120260612) &amp; Karim Mohamed Ibrahim (ID: 120260077)
+    </p>
+    <ul style="padding-left:18px; font-size:0.85rem; line-height:1.6;">
+      <li><strong>Pod A (Catalytic Converter):</strong> Temp = ${document.getElementById('catTemp').value}°C, λ = ${document.getElementById('catLambdaLbl').textContent} → Overall Conversion = <strong>${document.getElementById('catEffVal').textContent}</strong> (CO: ${document.getElementById('catCoOut').textContent}, NO<sub>x</sub>: ${document.getElementById('catNoxOut').textContent}, HC: ${document.getElementById('catHcOut').textContent}).</li>
+      <li><strong>Pod B (Filters &amp; Wet Scrubber):</strong> Dust Captured = <strong>${document.getElementById('dustCapVal').textContent}</strong>, SO<sub>2</sub> Captured = <strong>${document.getElementById('so2CapKg').textContent}</strong>, CaCO<sub>3</sub> = <strong>${document.getElementById('caco3Req').textContent}</strong>, Gypsum = <strong>${document.getElementById('gypsumOut').textContent}</strong>.</li>
+      <li><strong>Pod C (CO<sub>2</sub> Capture):</strong> Capture Efficiency = <strong>${document.getElementById('co2CapVal').textContent}</strong>, Pure CO<sub>2</sub> = <strong>${document.getElementById('co2MassVal').textContent} kg/h</strong>, Energy Penalty = <strong>${document.getElementById('co2EnergyVal').textContent} GJ/t CO<sub>2</sub></strong>.</li>
+      <li><strong>Pod D (Waste Treatment):</strong> Metal = ${metalProfiles[metalKey].ion}, Target pH = ${document.getElementById('tgtPhLbl').textContent} → Removal = <strong>${document.getElementById('wasteRemVal').textContent}</strong>, Residual = <strong>${document.getElementById('wasteResVal').textContent}</strong>.</li>
+    </ul>`;
+}
+
+document.getElementById('printBtn').addEventListener('click', () => {
+  populatePrintSummary();
+  window.print();
+});
+
+document.getElementById('resetAllBtn').addEventListener('click', () => {
+  document.getElementById('catTemp').value = 420;
+  document.getElementById('catLambda').value = 1.00;
+  document.getElementById('catCond').value = 'fresh';
+  document.getElementById('espToggle').checked = true;
+  document.getElementById('scrubToggle').checked = true;
+  document.getElementById('scrubFlow').value = 50000;
+  document.getElementById('scrubDust').value = 200;
+  document.getElementById('scrubSo2').value = 600;
+  document.getElementById('co2Conc').value = 12;
+  document.getElementById('co2Lg').value = 3.2;
+  document.getElementById('strTemp').value = 120;
+  document.getElementById('metalSelect').value = 'cu';
+  document.getElementById('initPh').value = 2.5;
+  document.getElementById('tgtPh').value = 9.2;
+  document.getElementById('inletConc').value = 50;
+
+  updateCat();
+  updateScrubber();
+  updateCO2();
+  updateWaste();
+  restartQuiz();
+  showToast('All simulations reset to default values.');
+});
+
+// Initial Boot
+updateCat();
+updateScrubber();
+updateCO2();
+updateWaste();
+renderQuiz();
+</script>
+</body>
+</html>
